@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jack Zhan | Structure from Chaos</title>
+    <!-- 引入 Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <!-- 引入图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #0f172a; /* 深海军蓝 */
+            --accent: #ef4444;  /* 活力红 */
+            --bg-body: #f1f5f9;
+            --white: #ffffff;
+            --text-main: #334155;
+            --text-light: #64748b;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span { color: var(--accent); }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-item {
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--accent);
+        }
+
+        .nav-item::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            bottom: -5px;
+            left: 0;
+            transition: width 0.3s;
+        }
+
+        .nav-item:hover::after, .nav-item.active::after {
+            width: 100%;
+        }
+
+        /* --- Page Structure --- */
+        main {
+            margin-top: 80px; /* Nav height spacer */
+            min-height: 90vh;
+            padding: 2rem 5%;
+        }
+
+        .page-section {
+            display: none; /* 默认隐藏所有页面 */
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .page-section.active {
+            display: block; /* 激活时显示 */
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Home Page --- */
+        #home {
+            text-align: center;
+            display: flex; /* Flex override for Home only when active */
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 80vh; /* Full screen feel */
+        }
+
+        /* Home 只有在 active 时才用 flex 布局，JS会处理 display */
+        #home.active { display: flex; }
+
+        .hero-badge {
+            background: #dbeafe;
+            color: var(--primary);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+        }
+
+        .hero-title {
+            font-size: 4rem;
+            line-height: 1.1;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .typing-text {
+            color: var(--accent);
+            border-right: 3px solid var(--accent);
+            padding-right: 5px;
+            animation: blink 0.75s step-end infinite;
+        }
+
+        .btn-group {
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-outline {
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* --- Cards Generic --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: var(--transition);
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border-color: var(--accent);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+
+        .card h3 { margin-bottom: 0.5rem; color: var(--primary); }
+        .card p { color: var(--text-light); font-size: 0.95rem; }
+
+        /* --- About Page Specifics --- */
+        .about-layout {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 3rem;
+            align-items: start;
+        }
+        .skill-tag {
+            display: inline-block;
+            background: #e2e8f0;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin: 5px 0;
+            font-weight: 500;
+        }
+
+        /* --- Research Accordion --- */
+        .accordion-item {
+            background: var(--white);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .accordion-header {
+            padding: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            transition: background 0.2s;
+        }
+
+        .accordion-header:hover { background: #f8fafc; }
+
+        .accordion-title { font-weight: 700; color: var(--primary); }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background: #f8fafc;
+            padding: 0 1.5rem;
+        }
+        
+        .accordion-content p { padding: 1rem 0; }
+        
+        .accordion-item.active .accordion-content {
+            max-height: 200px; /* Approximate height */
+        }
+
+        .accordion-icon { transition: transform 0.3s; }
+        .accordion-item.active .accordion-icon { transform: rotate(180deg); }
+
+        /* --- Creative Filter --- */
+        .filter-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.5rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 50px;
+            background: transparent;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--primary);
+            color: var(--white);
+            border-color: var(--primary);
+        }
+
+        /* --- Animation Keyframes --- */
+        @keyframes blink { 50% { border-color: transparent; } }
+        
+        /* --- Mobile --- */
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .about-layout { grid-template-columns: 1fr; }
+            nav { padding: 1rem; }
+            .nav-menu { 
+                display: none; /* Simple hide for brevity, standard hamburger ideal here */
+                position: absolute;
+                top: 100%; left: 0; width: 100%;
+                background: white;
+                flex-direction: column;
+                padding: 1rem;
+                text-align: center;
+            }
+            .nav-menu.mobile-open { display: flex; }
+            .hamburger { display: block; font-size: 1.5rem; cursor: pointer; }
+        }
+        @media (min-width: 769px) { .hamburger { display: none; } }
+
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="logo" onclick="switchPage('home')">
+            <i class="fa-solid fa-cube"></i> Jack<span>Zhan.</span>
+        </div>
+        
+        <!-- Hamburger Icon for Mobile -->
+        <div class="hamburger" onclick="toggleMenu()">
+            <i class="fa-solid fa-bars"></i>
+        </div>
+
+        <ul class="nav-menu" id="navMenu">
+            <li class="nav-item active" onclick="switchPage('home')">Home</li>
+            <li class="nav-item" onclick="switchPage('about')">About</li>
+            <li class="nav-item" onclick="switchPage('health')">Public Health</li>
+            <li class="nav-item" onclick="switchPage('research')">Research</li>
+            <li class="nav-item" onclick="switchPage('creative')">Creative</li>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- PAGE 1: HOME -->
+        <section id="home" class="page-section active">
+            <span class="hero-badge">Welcome to my portfolio</span>
+            <h1 class="hero-title">
+                Hi, I'm Jack.<br>
+                I build <span class="typing-text"></span>
+            </h1>
+            <p style="font-size: 1.2rem; color: var(--text-light); margin-top: 1rem;">
+                Transforming chaos into structure through Science, Code, and Compassion.
+            </p>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="switchPage('health')">View Impact</button>
+                <button class="btn btn-outline" onclick="switchPage('about')">My Story</button>
+            </div>
+        </section>
+
+        <!-- PAGE 2: ABOUT -->
+        <section id="about" class="page-section">
+            <h2 style="font-size: 2.5rem; margin-bottom: 2rem; color: var(--primary);">About Me</h2>
+            <div class="about-layout">
+                <div>
+                    <h3 style="color: var(--accent); margin-bottom: 1rem;">The Story</h3>
+                    <p style="margin-bottom: 1rem;">
+                        👋 I’m Mingjun “Jack” Zhan. As a first-generation immigrant, my life has been a crash course in responsibility. From helping my sister navigate school enrollment to managing family taxes, I learned that <strong>resilience is a skill, not a trait.</strong>
+                    </p>
+                    <p>
+                        I don't just accept chaos; I build structure around it. Whether it's organizing a messy dataset in AP Stats or bridging the language gap for non-English speakers learning CPR, I am driven by the desire to fix things and help others.
+                    </p>
+                    <div style="margin-top: 2rem;">
+                        <h4 style="margin-bottom:0.5rem;">Core Values</h4>
+                        <span class="skill-tag">Resilience</span>
+                        <span class="skill-tag">Empathy</span>
+                        <span class="skill-tag">Scientific Rigor</span>
+                        <span class="skill-tag">Community First</span>
+                    </div>
+                </div>
+                
+                <!-- Interactive Stats Box -->
+                <div style="background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+                    <h3 style="margin-bottom: 1.5rem;">My Toolkit</h3>
+                    
+                    <div style="margin-bottom: 1rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-weight:600;">
+                            <span>Public Health (CPR/AED)</span>
+                            <span>100%</span>
+                        </div>
+                        <div style="height: 8px; background: #e2e8f0; border-radius: 4px;">
+                            <div style="height: 100%; width: 100%; background: var(--accent); border-radius: 4px;"></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 1rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-weight:600;">
+                            <span>STEM Research</span>
+                            <span>90%</span>
+                        </div>
+                        <div style="height: 8px; background: #e2e8f0; border-radius: 4px;">
+                            <div style="height: 100%; width: 90%; background: var(--primary); border-radius: 4px;"></div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 1rem;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-weight:600;">
+                            <span>Programming (Java/Web)</span>
+                            <span>85%</span>
+                        </div>
+                        <div style="height: 8px; background: #e2e8f0; border-radius: 4px;">
+                            <div style="height: 100%; width: 85%; background: var(--primary); border-radius: 4px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 3: PUBLIC HEALTH -->
+        <section id="health" class="page-section">
+            <h2 style="font-size: 2.5rem; margin-bottom: 1rem; color: var(--primary);">Public Health Impact</h2>
+            <p>Closing gaps in lifesaving education for underserved communities.</p>
+            
+            <div class="grid-container">
+                <div class="card">
+                    <i class="fa-solid fa-heart-pulse card-icon"></i>
+                    <h3>CPR/AED Ambassador</h3>
+                    <p>Partnered with American Heart Association & Harvard Crimson EMS. I teach lifesaving skills to those who need it most.</p>
+                </div>
+
+                <div class="card">
+                    <i class="fa-solid fa-language card-icon"></i>
+                    <h3>Bilingual Access Project</h3>
+                    <p>Built a bilingual website to translate CPR protocols for the Chinese community, removing language barriers from emergency response.</p>
+                    <button class="btn btn-outline" style="margin-top: 1rem; padding: 0.5rem 1rem; font-size: 0.8rem;">See Project</button>
+                </div>
+
+                <div class="card">
+                    <i class="fa-solid fa-gavel card-icon"></i>
+                    <h3>Legislative Advocacy</h3>
+                    <p>Wrote to Senators Warren and Markey to push for better health access legislation. Because policy changes lives.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 4: RESEARCH -->
+        <section id="research" class="page-section">
+            <h2 style="font-size: 2.5rem; margin-bottom: 2rem; color: var(--primary);">Scientific Research</h2>
+            
+            <!-- Interactive Accordion -->
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-title">
+                        <span style="color:var(--accent); margin-right:10px;">[Published]</span> 
+                        MicroRNA Dysregulation & PTSD Memory
+                    </div>
+                    <i class="fa-solid fa-chevron-down accordion-icon"></i>
+                </div>
+                <div class="accordion-content">
+                    <p><strong>Journal:</strong> International Journal of Science and Healthcare Research (Accepted Conditionally)<br>
+                    <strong>Abstract:</strong> Conducted a comprehensive literature review identifying specific MicroRNA markers associated with memory retention failures in PTSD patients. Proposed potential therapeutic pathways for gene therapy.</p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-title">
+                        <span style="color:var(--primary); margin-right:10px;">[UCSB IRIS]</span> 
+                        Research Methodology Program
+                    </div>
+                    <i class="fa-solid fa-chevron-down accordion-icon"></i>
+                </div>
+                <div class="accordion-content">
+                    <p>Completed university-level coursework on statistical analysis and research ethics. Developed a research proposal focused on neurological pathways.</p>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <div class="accordion-header" onclick="toggleAccordion(this)">
+                    <div class="accordion-title">
+                        <span style="color:var(--text-light); margin-right:10px;">[Indep. Study]</span> 
+                        Electrochemistry & CS Simulation
+                    </div>
+                    <i class="fa-solid fa-chevron-down accordion-icon"></i>
+                </div>
+                <div class="accordion-content">
+                    <p>Combined AP Chemistry concepts with AP CSA (Java) to build a simulation model for electron transfer rates in galvanic cells under varying concentrations.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 5: CREATIVE -->
+        <section id="creative" class="page-section">
+            <h2 style="font-size: 2.5rem; margin-bottom: 1rem; color: var(--primary);">Portfolio</h2>
+            
+            <!-- Javascript Filter Buttons -->
+            <div class="filter-buttons">
+                <button class="filter-btn active" onclick="filterCreative('all')">All</button>
+                <button class="filter-btn" onclick="filterCreative('code')">Code</button>
+                <button class="filter-btn" onclick="filterCreative('art')">Art & 3D</button>
+                <button class="filter-btn" onclick="filterCreative('write')">Writing</button>
+            </div>
+
+            <div class="grid-container" id="creative-grid">
+                <!-- CODE Item -->
+                <div class="card creative-item" data-category="code">
+                    <i class="fa-solid fa-gamepad card-icon"></i>
+                    <h3>Pixel Art Game</h3>
+                    <p>A retro-style platformer built with Java. I designed all the sprites and wrote the physics engine.</p>
+                </div>
+
+                <!-- ART Item -->
+                <div class="card creative-item" data-category="art">
+                    <i class="fa-solid fa-cube card-icon"></i>
+                    <h3>Blender 3D Models</h3>
+                    <p>Renderings of abstract architectural concepts. Exploring light, texture, and geometry.</p>
+                </div>
+
+                <!-- MUSIC Item -->
+                <div class="card creative-item" data-category="art">
+                    <i class="fa-solid fa-music card-icon"></i>
+                    <h3>FL Studio Beats</h3>
+                    <p>Lofi and Hip-hop production. Music is just math with soul.</p>
+                </div>
+
+                <!-- WRITING Item -->
+                <div class="card creative-item" data-category="write">
+                    <i class="fa-solid fa-pen-nib card-icon"></i>
+                    <h3>Confucian Philosophy</h3>
+                    <p>Essay analyzing the relevance of Filial Piety in modern immigrant families.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- 1. 页面切换逻辑 (Navigation Logic) ---
+        function switchPage(pageId) {
+            // 1. 移除所有 Nav Item 的 active 状态
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 2. 隐藏所有 section
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active');
+                // 延迟一点点设为 display:none 是为了动画，这里简化处理
+                setTimeout(() => {
+                   if(!section.classList.contains('active')) section.style.display = 'none';
+                }, 500); 
+            });
+
+            // 3. 激活当前点击的 Nav（简单匹配文本内容，实际可用 ID 匹配）
+            // 这里为了简单，我们手动设置 active
+            const navMap = {
+                'home': 0, 'about': 1, 'health': 2, 'research': 3, 'creative': 4
+            };
+            const navItems = document.querySelectorAll('.nav-item');
+            if(navItems[navMap[pageId]]) {
+                navItems[navMap[pageId]].classList.add('active');
+            }
+
+            // 4. 显示目标 Section
+            const target = document.getElementById(pageId);
+            target.style.display = (pageId === 'home') ? 'flex' : 'block';
+            // 这里的 setTimeout 是为了让 display:block 生效后，CSS transition 才能捕捉到 opacity 变化
+            setTimeout(() => {
+                target.classList.add('active');
+            }, 50);
+            
+            // 5. 移动端点击后自动收起菜单
+            document.getElementById('navMenu').classList.remove('mobile-open');
+        }
+
+        // --- 2. 打字机特效 (Typing Effect) ---
+        const words = ["Structure out of Chaos.", "Equitable Communities.", "Scientific Solutions.", "Pixel Art Games."];
+        let i = 0;
+        let timer;
+
+        function typingEffect() {
+            const element = document.querySelector('.typing-text');
+            if(!element) return;
+            
+            let word = words[i].split("");
+            var loopTyping = function() {
+                if (word.length > 0) {
+                    element.innerHTML += word.shift();
+                } else {
+                    setTimeout(deletingEffect, 2000); // 等待 2 秒后删除
+                    return false;
+                }
+                timer = setTimeout(loopTyping, 100);
+            };
+            loopTyping();
+        }
+
+        function deletingEffect() {
+            const element = document.querySelector('.typing-text');
+            let word = words[i];
+            var loopDeleting = function() {
+                if (word.length > 0) {
+                    word = word.substring(0, word.length - 1);
+                    element.innerHTML = word;
+                } else {
+                    i = (i + 1) % words.length; // 切换到下一个词
+                    typingEffect();
+                    return false;
+                }
+                timer = setTimeout(loopDeleting, 50);
+            };
+            loopDeleting();
+        }
+
+        // --- 3. 手风琴交互 (Accordion) ---
+        function toggleAccordion(header) {
+            const item = header.parentElement;
+            // 关闭其他打开的（可选）
+            // document.querySelectorAll('.accordion-item').forEach(i => {
+            //    if(i !== item) i.classList.remove('active');
+            // });
+            item.classList.toggle('active');
+        }
+
+        // --- 4. 创意作品筛选 (Filter) ---
+        function filterCreative(category) {
+            // 按钮样式切换
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // 筛选逻辑
+            const items = document.querySelectorAll('.creative-item');
+            items.forEach(item => {
+                if (category === 'all' || item.dataset.category === category) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // --- 5. 移动端菜单 (Mobile Menu) ---
+        function toggleMenu() {
+            document.getElementById('navMenu').classList.toggle('mobile-open');
+        }
+
+        // 初始化
+        window.onload = function() {
+            typingEffect();
+        };
+
+    </script>
+</body>
+</html>
